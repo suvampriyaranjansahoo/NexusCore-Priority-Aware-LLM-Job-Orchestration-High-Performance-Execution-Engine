@@ -1,0 +1,182 @@
+{
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "logical_cpus": 5,
+    "configured_workers": 4,
+    "jobs_per_run": 200,
+    "concurrency": 20
+  },
+  "runs": [
+    {
+      "run": 1,
+      "requested": 200,
+      "accepted": 200,
+      "rejected_429": 0,
+      "other_http_statuses": {},
+      "succeeded": 200,
+      "failed": 0,
+      "cancelled": 0,
+      "elapsed_seconds": 1.35,
+      "throughput_completed_jobs_per_second": 148.16,
+      "queue_wait_ms": {
+        "low": {
+          "p50": 676.274,
+          "p95": 877.455,
+          "samples": 50
+        },
+        "normal": {
+          "p50": 491.747,
+          "p95": 684.249,
+          "samples": 50
+        },
+        "high": {
+          "p50": 266.252,
+          "p95": 374.233,
+          "samples": 50
+        },
+        "critical": {
+          "p50": 17.593,
+          "p95": 37.201,
+          "samples": 50
+        }
+      }
+    },
+    {
+      "run": 2,
+      "requested": 200,
+      "accepted": 200,
+      "rejected_429": 0,
+      "other_http_statuses": {},
+      "succeeded": 200,
+      "failed": 0,
+      "cancelled": 0,
+      "elapsed_seconds": 1.11,
+      "throughput_completed_jobs_per_second": 180.14,
+      "queue_wait_ms": {
+        "low": {
+          "p50": 207.478,
+          "p95": 343.304,
+          "samples": 50
+        },
+        "normal": {
+          "p50": 17.998,
+          "p95": 43.333,
+          "samples": 50
+        },
+        "high": {
+          "p50": 6.137,
+          "p95": 16.688,
+          "samples": 50
+        },
+        "critical": {
+          "p50": 4.722,
+          "p95": 10.171,
+          "samples": 50
+        }
+      }
+    },
+    {
+      "run": 3,
+      "requested": 200,
+      "accepted": 200,
+      "rejected_429": 0,
+      "other_http_statuses": {},
+      "succeeded": 200,
+      "failed": 0,
+      "cancelled": 0,
+      "elapsed_seconds": 0.979,
+      "throughput_completed_jobs_per_second": 204.35,
+      "queue_wait_ms": {
+        "low": {
+          "p50": 235.905,
+          "p95": 388.585,
+          "samples": 50
+        },
+        "normal": {
+          "p50": 56.734,
+          "p95": 87.256,
+          "samples": 50
+        },
+        "high": {
+          "p50": 6.2,
+          "p95": 27.039,
+          "samples": 50
+        },
+        "critical": {
+          "p50": 4.217,
+          "p95": 10.531,
+          "samples": 50
+        }
+      }
+    },
+    {
+      "run": 4,
+      "requested": 200,
+      "accepted": 200,
+      "rejected_429": 0,
+      "other_http_statuses": {},
+      "succeeded": 200,
+      "failed": 0,
+      "cancelled": 0,
+      "elapsed_seconds": 1.032,
+      "throughput_completed_jobs_per_second": 193.82,
+      "queue_wait_ms": {
+        "low": {
+          "p50": 327.201,
+          "p95": 443.256,
+          "samples": 50
+        },
+        "normal": {
+          "p50": 214.859,
+          "p95": 351.739,
+          "samples": 50
+        },
+        "high": {
+          "p50": 100.212,
+          "p95": 195.807,
+          "samples": 50
+        },
+        "critical": {
+          "p50": 11.68,
+          "p95": 29.649,
+          "samples": 50
+        }
+      }
+    },
+    {
+      "run": 5,
+      "requested": 200,
+      "accepted": 200,
+      "rejected_429": 0,
+      "other_http_statuses": {},
+      "succeeded": 200,
+      "failed": 0,
+      "cancelled": 0,
+      "elapsed_seconds": 1.108,
+      "throughput_completed_jobs_per_second": 180.55,
+      "queue_wait_ms": {
+        "low": {
+          "p50": 344.987,
+          "p95": 623.109,
+          "samples": 50
+        },
+        "normal": {
+          "p50": 105.296,
+          "p95": 278.296,
+          "samples": 50
+        },
+        "high": {
+          "p50": 35.867,
+          "p95": 96.646,
+          "samples": 50
+        },
+        "critical": {
+          "p50": 6.722,
+          "p95": 53.608,
+          "samples": 50
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+services:
+  nexuscore:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      NEXUSCORE_DATABASE: /data/nexuscore.db
+    volumes:
+      - nexuscore-data:/data
+    restart: unless-stopped
+volumes:
+  nexuscore-data:
