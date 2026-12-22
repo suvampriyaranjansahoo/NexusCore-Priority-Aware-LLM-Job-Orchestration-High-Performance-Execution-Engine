@@ -1,0 +1,11 @@
+# os=Linux kernel=6.18.64
+# cpu=model name	: AMD EPYC 9V74 80-Core Processor
+# affinity=Cpus_allowed_list:	0-4 cgroup_cpu_max=400000 100000
+# compiler=GCC 14.2.0
+# hardware_concurrency=5
+# build=Release (NDEBUG)
+# shared queue ageing=disabled for structural comparison
+# throughput timer includes task submission and graceful drain; excludes scheduler construction
+# queue wait is enqueue-to-dequeue time; telemetry-off rows have NaN percentiles
+# repetitions=5 tasks_per_workload=5000
+# raw measurements written to benchmark-results.csv
