@@ -65,11 +65,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+        shell: pwsh
+        run: cmake -S . -B D:\b -A x64 -DCMAKE_BUILD_TYPE=Release
       - name: Build all targets
-        run: cmake --build build --config Release --parallel 2
+        shell: pwsh
+        run: cmake --build D:\b --config Release --parallel 2
       - name: Run tests
-        run: ctest --test-dir build -C Release --output-on-failure
+        shell: pwsh
+        run: ctest --test-dir D:\b -C Release --output-on-failure
 
   python-gateway:
     name: Python gateway and pybind11 integration
