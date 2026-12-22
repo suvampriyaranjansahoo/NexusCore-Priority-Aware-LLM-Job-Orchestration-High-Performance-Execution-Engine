@@ -25,7 +25,7 @@ TaskScheduler::TaskScheduler(
     : capacity_(capacity),
       aging_interval_(aging_interval),
       collect_queue_wait_(collect_queue_wait),
-      identity_(std::make_shared<const std::uint8_t>(0)) {
+      identity_(std::make_shared<const std::uint8_t>(std::uint8_t{0})) {
     if (worker_count == 0) {
         throw std::invalid_argument("worker_count must be greater than zero");
     }
