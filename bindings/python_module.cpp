@@ -3,10 +3,13 @@
 #include <pybind11/functional.h>
 #include <pybind11/pybind11.h>
 
+#include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <unordered_map>
+#include <vector>
 
 namespace py = pybind11;
 
@@ -32,8 +35,9 @@ std::shared_ptr<py::function> make_python_callable(py::function callback) {
 
 class PythonScheduler {
 public:
-    PythonScheduler(std::size_t workers, std::size_t capacity)
-        : scheduler_(workers, capacity) {}
+    PythonScheduler(std::size_t workers, std::size_t capacity, double aging_seconds)
+        : scheduler_(workers, capacity,
+                     std::chrono::milliseconds(static_cast<long long>(aging_seconds * 1000))) {}
 
     ~PythonScheduler() { shutdown(); }
 
@@ -101,15 +105,14 @@ public:
     }
 
     void shutdown() noexcept {
-        if (shutdown_started_.exchange(true)) return;
-        // shutdown() joins native workers; release the calling Python thread's GIL
-        // so workers can finish callbacks and release Python references.
+        // Safe to call repeatedly: TaskScheduler serializes the joins itself. A flag
+        // here would let a later caller return before the workers were joined.
+        // Release the GIL so running callbacks can finish while we wait.
         try {
             py::gil_scoped_release release;
             scheduler_.shutdown();
         } catch (...) {
-            // TaskScheduler shutdown is noexcept in practice and terminates on
-            // unrecoverable internal failures. Do not throw from a destructor.
+            // Never throw from a destructor.
         }
     }
 
@@ -124,17 +127,43 @@ private:
     std::atomic<std::uint64_t> next_id_{1};
     mutable std::mutex handles_mutex_;
     std::unordered_map<std::uint64_t, nexuscore::TaskHandle> handles_;
-    std::atomic<bool> shutdown_started_{false};
 };
+
+// Live schedulers, so they can be joined before the interpreter is torn down.
+// Only touched with the GIL held.
+std::vector<std::weak_ptr<PythonScheduler>>& live_schedulers() {
+    static std::vector<std::weak_ptr<PythonScheduler>> schedulers;
+    return schedulers;
+}
+
+std::shared_ptr<PythonScheduler> make_scheduler(
+    std::size_t workers, std::size_t capacity, double aging_seconds) {
+    auto scheduler = std::make_shared<PythonScheduler>(workers, capacity, aging_seconds);
+    auto& all = live_schedulers();
+    all.erase(std::remove_if(all.begin(), all.end(),
+                             [](const auto& item) { return item.expired(); }),
+              all.end());
+    all.push_back(scheduler);
+    return scheduler;
+}
+
+void shutdown_all_schedulers() {
+    const auto copy = live_schedulers(); // shutdown() releases the GIL
+    for (const auto& item : copy) {
+        if (const auto scheduler = item.lock()) scheduler->shutdown();
+    }
+}
 
 } // namespace
 
 PYBIND11_MODULE(_nexuscore, module) {
     module.doc() = "Python bindings for the NexusCore C++17 task scheduler";
-    py::class_<PythonScheduler>(module, "Scheduler")
-        .def(py::init<std::size_t, std::size_t>(), py::arg("workers"), py::arg("capacity") = 1024)
+    py::class_<PythonScheduler, std::shared_ptr<PythonScheduler>>(module, "Scheduler")
+        .def(py::init(&make_scheduler), py::arg("workers"),
+             py::arg("capacity") = 1024, py::arg("aging_seconds") = 2.0)
         .def("submit", &PythonScheduler::submit, py::arg("callback"), py::arg("priority") = 2)
         .def("cancel", &PythonScheduler::cancel, py::arg("task_id"))
         .def("stats", &PythonScheduler::stats)
         .def("shutdown", &PythonScheduler::shutdown);
+    py::module_::import("atexit").attr("register")(py::cpp_function(&shutdown_all_schedulers));
 }
