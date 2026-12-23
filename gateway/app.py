@@ -50,7 +50,7 @@ async def lifespan(app: FastAPI):
         provider = OpenAICompatibleProvider(settings.openai_base_url, settings.openai_api_key, settings.openai_model)
     else:
         raise RuntimeError("NEXUSCORE_LLM_PROVIDER must be 'fake' or 'openai'")
-    scheduler = Scheduler(settings.workers, settings.queue_capacity)
+    scheduler = Scheduler(settings.workers, settings.queue_capacity, settings.aging_seconds)
     runner = JobRunner(scheduler, store, provider, settings)
     app.state.store = store
     app.state.runner = runner
