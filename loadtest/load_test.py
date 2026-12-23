@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import platform
+import random
 import statistics
 import time
 from collections import defaultdict
@@ -20,13 +21,25 @@ def percentile(values: list[float], p: float) -> float | None:
     return round(values[min(len(values) - 1, max(0, int((len(values) - 1) * p)))], 3)
 
 
-async def run_once(client: httpx.AsyncClient, jobs: int, concurrency: int, run_number: int) -> dict:
+def priority_mix(jobs: int, seed: int) -> list[str]:
+    """10% critical, 20% high, 40% normal, 30% low, shuffled with a fixed seed."""
+    critical, high, normal = jobs // 10, jobs // 5, jobs * 2 // 5
+    mix = (["critical"] * critical + ["high"] * high + ["normal"] * normal
+           + ["low"] * (jobs - critical - high - normal))
+    random.Random(seed).shuffle(mix)
+    return mix
+
+
+async def run_once(client: httpx.AsyncClient, jobs: int, concurrency: int, run_number: int,
+                   mode: str, seed: int) -> dict:
+    classes = priority_mix(jobs, seed)
     semaphore = asyncio.Semaphore(concurrency)
     started = time.perf_counter()
     async def submit(index: int):
         async with semaphore:
-            priority = PRIORITIES[index % len(PRIORITIES)]
-            response = await client.post("/jobs", json={"prompt": f"load-run-{run_number}-job-{index}", "priority": priority})
+            priority = classes[index]  # reporting class, same in both modes
+            sent = priority if mode == "mixed" else "normal"
+            response = await client.post("/jobs", json={"prompt": f"load-run-{run_number}-job-{index}", "priority": sent})
             return priority, response
     submitted = await asyncio.gather(*(submit(i) for i in range(jobs)))
     accepted: list[tuple[str, str]] = []
@@ -59,7 +72,7 @@ async def run_once(client: httpx.AsyncClient, jobs: int, concurrency: int, run_n
             waits[priority].append(float(row["queue_wait_ms"]))
     states = [row.get("status") for _, row in results]
     return {
-        "run": run_number, "requested": jobs, "accepted": len(accepted), "rejected_429": rejected,
+        "run": run_number, "mode": mode, "requested": jobs, "accepted": len(accepted), "rejected_429": rejected,
         "other_http_statuses": dict(other), "succeeded": states.count("succeeded"),
         "failed": states.count("failed"), "cancelled": states.count("cancelled"),
         "elapsed_seconds": round(elapsed, 3), "throughput_completed_jobs_per_second": round(len(results) / elapsed, 2) if elapsed else 0,
@@ -71,7 +84,7 @@ async def main(args):
     async with httpx.AsyncClient(base_url=args.url, timeout=30) as client:
         reports = []
         for run_number in range(1, args.repetitions + 1):
-            reports.append(await run_once(client, args.jobs, args.concurrency, run_number))
+            reports.append(await run_once(client, args.jobs, args.concurrency, run_number, args.mode, args.seed))
     output = {"environment": {"platform": platform.platform(), "python": platform.python_version(),
                               "logical_cpus": os.cpu_count(), "configured_workers": args.workers,
                               "jobs_per_run": args.jobs, "concurrency": args.concurrency}, "runs": reports}
@@ -84,4 +97,6 @@ if __name__ == "__main__":
     parser.add_argument("--concurrency", type=int, default=20)
     parser.add_argument("--repetitions", type=int, default=5)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--mode", choices=["mixed", "equal"], default="mixed")
+    parser.add_argument("--seed", type=int, default=7)
     asyncio.run(main(parser.parse_args()))
