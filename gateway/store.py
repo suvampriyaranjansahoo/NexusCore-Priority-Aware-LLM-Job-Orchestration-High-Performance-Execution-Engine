@@ -96,7 +96,7 @@ class JobStore:
 
     def set_enqueued(self, job_id: str, monotonic_value: float) -> None:
         with self._lock:
-            self._db.execute("UPDATE jobs SET enqueued_monotonic=? WHERE id=?", (monotonic_value, job_id)); self._db.commit()
+            self._db.execute("UPDATE jobs SET enqueued_monotonic=?, started_monotonic=NULL WHERE id=?", (monotonic_value, job_id)); self._db.commit()
 
     def counts(self) -> dict[str, int]:
         with self._lock:
