@@ -12,6 +12,7 @@ class Settings:
     database_path: str = os.getenv("NEXUSCORE_DATABASE", "./nexuscore.db")
     workers: int = int(os.getenv("NEXUSCORE_WORKERS", "4"))
     queue_capacity: int = int(os.getenv("NEXUSCORE_QUEUE_CAPACITY", "256"))
+    aging_seconds: float = float(os.getenv("NEXUSCORE_AGING_SECONDS", "2"))
     request_timeout: float = float(os.getenv("NEXUSCORE_REQUEST_TIMEOUT", "30"))
     max_retries: int = int(os.getenv("NEXUSCORE_MAX_RETRIES", "3"))
     retry_base_seconds: float = float(os.getenv("NEXUSCORE_RETRY_BASE_SECONDS", "0.5"))
